@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>扫码报工二维码</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 500px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .qrcode {
+            margin: 20px auto;
+        }
+        .qrcode img {
+            width: 250px;
+            height: 250px;
+            border: 2px solid #ddd;
+            padding: 10px;
+        }
+        .instructions {
+            margin-top: 20px;
+            text-align: left;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .instructions ol {
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        .server-info {
+            background-color: #e7f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>微信扫码报工</h1>
+        <div class="server-info">
+            <strong>服务器地址：</strong>{{ report_url }}
+        </div>
+        <div class="qrcode">
+            <img src="data:image/png;base64,{{ qr_img }}" alt="报工二维码">
+        </div>
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ol>
+                <li>确保手机与电脑在同一网络</li>
+                <li>打开手机微信</li>
+                <li>扫描上方二维码</li>
+                <li>进入报工页面</li>
+                <li>选择工人、订单、工序</li>
+                <li>输入完成数量</li>
+                <li>提交即可自动计算工资</li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

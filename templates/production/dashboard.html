@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>老板看板</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入 ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+<div class="container mt-4">
+
+    <h2>📊 生产总览</h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-3 alert alert-primary">订单数：{{ total_orders }}</div>
+        <div class="col-md-3 alert alert-success">工人数：{{ total_workers }}</div>
+        <div class="col-md-3 alert alert-warning">今日产量：{{ today_progress }}</div>
+        <div class="col-md-3 alert alert-danger">本月工资：¥{{ wage_total }}</div>
+    </div>
+
+    <!-- 添加导出按钮 -->
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="{% url 'production:export_all_wages_excel' %}" class="btn btn-success">导出所有工资表Excel</a>
+            <button class="btn btn-info" onclick="exportCurrentMonthWages()">导出当月工资表</button>
+            <a href="{% url 'production:generate_qr_code' %}" class="btn btn-primary">生成报工二维码</a>
+        </div>
+    </div>
+
+    <!-- 🆕 图表区域 -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">📈 订单完成数量</div>
+                <div class="card-body">
+                    <div id="chart1" style="height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">📦 订单进度</div>
+                <div class="card-body">
+                    {% for order in orders %}
+                        <p><strong>{{ order.order_no }}</strong> ({{ order.style }})</p>
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {{ order.progress_percent }}%" 
+                                 aria-valuenow="{{ order.progress_percent }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                {{ order.progress_percent }}%
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// 柱状图
+var chart1 = echarts.init(document.getElementById('chart1'));
+var option = {
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'category', data: {{ order_names|safe }} },
+    yAxis: { type: 'value' },
+    series: [{
+        name: '完成数量',
+        type: 'bar',
+        data: {{ progress_values|safe }},
+        itemStyle: { color: '#36a2eb' }
+    }]
+};
+chart1.setOption(option);
+
+// 导出当月工资表函数
+function exportCurrentMonthWages() {
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const monthParam = `${year}-${month}`;
+    
+    // 使用绝对路径构建 URL，避免相对路径问题
+    const baseUrl = window.location.origin + '/production/export-wage-excel/';
+    window.location.href = `${baseUrl}${monthParam}/`;
+}
+</script>
+
+</body>
+</html>
